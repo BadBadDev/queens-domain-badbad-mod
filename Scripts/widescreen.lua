@@ -74,6 +74,7 @@ local function updateWidescreenHud(ctx)
     applyWidgetEdgeOffset("status", hud.StatusCluster, -requiredEdgeOffset)
     applyWidgetEdgeOffset("usableItem", hud.ConsumableHUD, -requiredEdgeOffset)
     applyWidgetEdgeOffset("compass", hud.CompassWidget, requiredEdgeOffset)
+    applyWidgetEdgeOffset("mushroom", hud.StrangeMushroom_HUD, requiredEdgeOffset)
 end
 
 B.hook("/Game/UI/HUD/FS_PlayerHUD.FS_PlayerHUD_C:Tick", updateWidescreenHud)

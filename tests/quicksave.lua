@@ -153,6 +153,9 @@ test.env.FindFirstOf = function()
     return controller
 end
 test.env.StaticFindObject = function(path)
+    if path == "/Game/Blueprints/SuspendSaveBlockingVolume.SuspendSaveBlockingVolume_C" then
+        return obj()
+    end
     assert(path == "/Game/UI/Menus/DieUI.DieUI_C")
     return obj()
 end
@@ -178,7 +181,20 @@ local function press(key, expected)
 end
 
 gi.SuspendIsBlocked = 1
-press("F5", "blocked")
+player.K2_GetActorLocation = function()
+    return { X = 100, Y = 200, Z = 300 }
+end
+local inZone = true
+player.GetOverlappingActors = function(_, out)
+    if inZone then
+        out[1] = ref(obj())
+    end
+end
+press("F5", "No-save zone. Leave the zone and press F5 again.")
+assert(notifications[#notifications - 1]:find("native counter=1, overlapping no-save zones=1", 1, true))
+inZone = false
+press("F5", "The game has paused suspend saving. Try F5 later.")
+assert(notifications[#notifications - 1]:find("native counter=1, overlapping no-save zones=0", 1, true))
 player.IsDead = true
 press("F9", "death screen")
 player.IsDead, deathScreenVisible = false, true

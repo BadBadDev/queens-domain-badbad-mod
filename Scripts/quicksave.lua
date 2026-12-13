@@ -221,7 +221,28 @@ local function promoteSnapshot(game, staged)
 end
 
 local function pinProgress(game)
-    assert(game.gi.SuspendIsBlocked <= 0, "Saving is currently blocked")
+    if game.gi.SuspendIsBlocked > 0 then
+        local zone =
+            StaticFindObject("/Game/Blueprints/SuspendSaveBlockingVolume.SuspendSaveBlockingVolume_C")
+        local overlaps = {}
+        if B.valid(zone) then
+            game.player:GetOverlappingActors(overlaps, zone)
+        end
+        local pos = game.player:K2_GetActorLocation()
+        B.log(
+            ("F5 blocked: native counter=%d, overlapping no-save zones=%d, position=(%.0f, %.0f, %.0f)"):format(
+                game.gi.SuspendIsBlocked,
+                #overlaps,
+                pos.X,
+                pos.Y,
+                pos.Z
+            )
+        )
+        if #overlaps > 0 then
+            error("No-save zone. Leave the zone and press F5 again.")
+        end
+        error("The game has paused suspend saving. Try F5 later.")
+    end
     local resume = captureResumeState(game)
     local staged = game.pin .. ".new"
     local health = stageSnapshot(game, staged, resume)

@@ -176,19 +176,21 @@ end)
 signals[#signals + 1] = B.hook(PLAYER .. "BeginWindDash", suspendGroundSpeed)
 B.hook(PLAYER .. "TickMoveSpeed", updateStrideAfterNativeSpeed)
 
-B.hook(SWORD .. "ReceiveTick", function(context, delta)
-    if not state.active or replayingRecharge or extraRechargeFactor == 0 then
-        return
+local function canSpeedRecharge(charge)
+    if not state.active or extraRechargeFactor == 0 then
+        return false
     end
-    local charge = context:get()
     local owner = charge:GetOwner()
-    if
-        not B.valid(owner)
-        or owner:GetAddress() ~= state.id
-        or owner.IsDead
-        or owner.InIntroCutscene
-        or owner.Teleporting
-    then
+    return B.valid(owner)
+        and owner:GetAddress() == state.id
+        and not owner.IsDead
+        and not owner.InIntroCutscene
+        and not owner.Teleporting
+end
+
+B.hook(SWORD .. "ReceiveTick", function(context, delta)
+    local charge = context:get()
+    if replayingRecharge or not canSpeedRecharge(charge) then
         return
     end
     -- One additional native recharge step: preserve the game's magic-rate multiplier,
@@ -202,6 +204,29 @@ B.hook(SWORD .. "ReceiveTick", function(context, delta)
         error(err)
     end
 end)
+
+local rechargeTimeKey = FName("RechargeTime")
+B.hook(
+    "/Game/Artifacts/StrangeMushroom/StrangeMushroomLogic.StrangeMushroomLogic_C:AccumulateCharge",
+    function(context, cur, drain)
+        local charge = context:get()
+        if drain:get() or not canSpeedRecharge(charge) or not charge.Enabled then
+            return
+        end
+        -- Cur is the native refill result (remaining or queued). Don't replay the boost physics tick.
+        local maximum = {}
+        charge:GetMaxHeight(maximum)
+        local current = cur:get()
+        if current >= maximum.Value then
+            return
+        end
+        local seconds = charge.Item.DataTags:Find(rechargeTimeKey):get()
+        assert(seconds > 0, "Invalid Strange Mushroom recharge time")
+        cur:set(
+            math.min(maximum.Value, current + charge.LocalDT * maximum.Value / seconds * extraRechargeFactor)
+        )
+    end
+)
 
 function B.hasTravelStride(player)
     return state.active and state.id == player:GetAddress()

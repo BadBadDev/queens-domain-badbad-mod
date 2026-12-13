@@ -3,6 +3,9 @@ local test = require("tests.support").new()
 local support = require("tests.support")
 local obj, ref = support.object, support.ref
 local B, hooks = test.api, test.hooks
+test.env.FName = function(name)
+    return name
+end
 B.config.travelStrideDelaySeconds = 2.5
 B.config.travelStrideSpeedBonusPercent = 50
 B.config.travelStrideSwordRechargeBonusPercent = 25
@@ -99,6 +102,35 @@ local sword = obj({
 })
 sword:ReceiveTick(0.25)
 assert(progress == 0.3125, "airborne sword recharge includes only the configured extra 25%")
+local mushroom = obj({
+    GetOwner = sword.GetOwner,
+    Enabled = true,
+    LocalDT = 0.25,
+    GetMaxHeight = function(_, out)
+        out.Value = 200
+    end,
+    Item = {
+        DataTags = {
+            Find = function(_, key)
+                assert(key == "RechargeTime")
+                return ref(10)
+            end,
+        },
+    },
+})
+local function refill(value, drain)
+    local cur = {
+        get = function()
+            return value
+        end,
+        set = function(_, v)
+            value = v
+        end,
+    }
+    hooks.AccumulateCharge(ref(mushroom), cur, ref(drain))
+    return value
+end
+assert(refill(5, false) == 6.25 and refill(199.5, false) == 200 and refill(5, true) == 5)
 grounded = true
 nativeSpeedUpdate(21)
 assert(move.MaxWalkSpeed == 600, "landing must not restart the quiet timer")
@@ -113,6 +145,7 @@ hooks.Aggrod(ref(enemy))
 assert(not B.hasTravelStride(player) and move.MaxWalkSpeed == 400)
 sword:ReceiveTick(0.25)
 assert(progress == 0.5625, "combat must immediately restore ordinary recharge without losing progress")
+assert(refill(5, false) == 5)
 nativeSpeedUpdate(40)
 assert(not B.hasTravelStride(player), "waiting while an enemy is still alert is not out of combat")
 enemy.bDead = true
@@ -142,6 +175,7 @@ assert(B.hasTravelStride(player) and move.MaxWalkSpeed == 500)
 progress = 0
 sword:ReceiveTick(0.25)
 assert(progress == 0.5, "default recharge rate is double")
+assert(refill(5, false) == 10)
 
 B.config.travelStrideSpeedBonusPercent = 0
 B.config.travelStrideSwordRechargeBonusPercent = 0
@@ -151,3 +185,4 @@ nativeSpeedUpdate(312)
 assert(B.hasTravelStride(player) and move.MaxWalkSpeed == 400)
 sword:ReceiveTick(0.25)
 assert(progress == 0.75, "zero recharge bonus leaves the native tick unchanged")
+assert(refill(5, false) == 5)
