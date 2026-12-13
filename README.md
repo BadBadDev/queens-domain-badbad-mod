@@ -2,7 +2,7 @@
 
 I made BadBad Mod for the way I like to play Queen's Domain. It brings together my own quality-of-life tweaks and features I liked from other mods. I'm sharing it in case you like playing this way too. 🙂
 
-**v1.4.5** · Tested with Queen's Domain **1.01.07** on Windows and [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0) · [Installation](#install-or-remove)
+**v1.5.0** · Tested with Queen's Domain **1.01.07** on Windows and [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0) · [Installation](#install-or-remove)
 
 ## Features
 
@@ -15,9 +15,9 @@ I made BadBad Mod for the way I like to play Queen's Domain. It brings together 
 | **Item stats** | Beneath the lore, weapons list Attack and base stamina recovery time; throwables list Attack and Return time. Buffs show their effects and remedies say what they cure. |
 | **Healing bonus** | The status screen shows your healing bonus as a percentage; herbs and potions show the extra HP they restore. |
 | **Status effect names** | Active effects stack above the usable-item icon at the bottom left. Names disappear as each effect ends. |
-| **Widescreen** | The title screen, Game Over screen, settings menus, and Status & Inventory use the extra width without stretching controls. In gameplay, the camera, HP/stamina, compass and usable-item icon adapt to the viewport. Status borders such as Poison expand to the edges on ultrawide. |
+| **Widescreen** | The title screen, Game Over screen, settings menus, and Status & Inventory use the extra width without stretching controls. In gameplay, the camera, HP/stamina, compass and usable-item icon adapt to the viewport. The Strange Mushroom meter stays at the bottom right. Status borders such as Poison expand to the edges on ultrawide. |
 | **[Quick Save / Load](#quick-save--load)** | **F5** saves your progress separately for the current slot. **F9** reloads it without quitting, even if the game has made a newer recovery save. |
-| **Travel Stride** | **Off by default.** Turn it on in **Options > Video** and restart. By default, after 12 seconds out of combat you move 25% faster on the ground and sword dashes recharge twice as fast. Adjust the delay and either bonus independently in [features.ini](features.ini). |
+| **Travel Stride** | **Off by default.** Turn it on in **Options > Video** and restart. By default, after 12 seconds out of combat you move 25% faster on the ground, and sword dashes and the Strange Mushroom both recharge twice as fast. They share the same recharge setting in [features.ini](features.ini). |
 
 ### Reading the numbers (Examples)
 
@@ -40,18 +40,22 @@ Save at a **Crystal Monument** at least once in the current save slot. Then use 
 
 | Key | Action |
 | --- | --- |
-| **F5** | Pin your current progression and the game's last safe, walkable position. Wait for **Quick saved** before moving on. |
-| **F9** | Discard progress since F5 and reload the quick-save. |
+| **F5** | Save your HP, inventory and recorded world changes. Wait for **Quick saved** before moving on. A later autosave won't replace this quicksave. |
+| **F9** | Return to your last successful F5, discarding progress made since. Use it during gameplay on the same persistent map, not from the title or death screen. |
 
-**What F5 saves:** When you press F5, this mod asks the game to record your current player status, then writes a separate copy of the active save in the game's own suspend-save format. This captures your HP, inventory and saved world changes. For your position, it uses the game's last safe, walkable spot and the level-loading state that goes with it. If you press F5 during a jump, don't expect to reload in midair.
+**Where you return:** F9 reopens the map at the last spot the game considered safe to stand when you pressed F5, with the area data for that spot. Save during a jump and you'll return to the ground, not to midair. Enemies and moving platforms can reset, and projectiles in flight aren't restored.
 
-**What F9 restores:** Pressing F9 reopens the map using your quicksave instead of the game's newest recovery save. A later autosave won't replace your F5 point, and loading it leaves both native recovery files untouched. This restores **progress, not a fight in motion**: the game doesn't save every enemy's exact state, a projectile in flight or a moving platform's position.
+### If saving or loading is blocked
 
-If F5 reports **quicksave unchanged**, it couldn't confirm which area to restore. Nothing was loaded, and your previous quicksave is still intact. Try again on walkable ground after the area finishes loading. F9 refuses an incomplete ruins quicksave rather than loading an empty world.
+Check the on-screen message first. Close the pause menu or let the current cutscene, pickup, teleport or save finish before trying again. A refused F5 leaves your previous quicksave intact.
 
-Use F9 in the same persistent map, not from the title or death screen. Menus, cutscenes, pickups, teleports and the game's save restrictions can block a request; the on-screen message or `ue4ss\UE4SS.log` gives more details.
+**No-save zone:** Solid ground isn't always enough. Siraatsu Castle has several invisible no-save zones, some covering long stretches of the castle. Leave the zone and press F5 again; the refused save isn't queued.
 
-Your monument save stays untouched. Each slot keeps `BBM_Quick_World<N>.sav` and one previous copy (`.sav.prev`) beside `World<N>.sav`. If you delete a character and reuse its save slot number, delete both of its quicksave files too. Disable any other mod bound to F5 or F9.
+**Still blocked after leaving?** Another restriction may be active, or the game may have failed to release the save lock. Save at a Crystal Monument before restarting. If you report the problem, copy `ue4ss\UE4SS.log` **before you restart**: its `F5 blocked:` line records your position, the game's block counter and how many no-save zones still overlap you.
+
+### If you delete a character
+
+Quicksaves are separate from the game's monument and recovery saves. Each slot keeps `BBM_Quick_World<N>.sav` and its backup, `BBM_Quick_World<N>.sav.prev`, beside `World<N>.sav`. Before reusing a deleted character's slot, delete **both BBM files** for that slot so the new character doesn't inherit the old quicksave.
 
 ## Install or remove
 

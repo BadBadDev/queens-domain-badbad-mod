@@ -39,12 +39,14 @@ assert(
 )
 assert(not cam.bConstrainAspectRatio)
 assert(hud.ConsumableHUD.RenderTransform.Translation.X == -315)
+hud.StrangeMushroom_HUD = wing(-4)
 cam.bConstrainAspectRatio = true
 hooks["Update Camera Aspect Ratio Options"](ref(pawn))
 assert(not cam.bConstrainAspectRatio)
 test.now = 2
 hooks.Tick(ref(hud))
 assert(hud.CompassWidget.RenderTransform.Translation.X == 290)
+assert(hud.StrangeMushroom_HUD.RenderTransform.Translation.X == 316)
 assert(hud.ConsumableHUD.RenderTransform.Translation.X == -315)
 hud.ConsumableHUD = wing(12)
 test.now = test.now + 0.5
@@ -55,6 +57,7 @@ test.now = 3
 hooks.Tick(ref(hud))
 assert(hud.CompassWidget.RenderTransform.Translation.X == -30)
 assert(hud.ConsumableHUD.RenderTransform.Translation.X == 12)
+assert(hud.StrangeMushroom_HUD.RenderTransform.Translation.X == -4)
 assert(cam.bConstrainAspectRatio)
 
 do
